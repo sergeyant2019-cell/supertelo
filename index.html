@@ -343,16 +343,14 @@ function icon(n,cls){return '<svg class="svgi'+(cls?' '+cls:'')+'" aria-hidden="
   <div class="tab" id="tab-prog"></div>
   <div class="tab" id="tab-food"></div>
   <div class="tab" id="tab-tools"></div>
-  <div class="tab" id="tab-tips"></div>
 </div>
 
 <nav>
-  <button data-t="train" class="on"><span class="ic"><svg class="svgi"><use href="#i-dumbbell"/></svg></span>Тренировки</button>
-  <button data-t="cal"><span class="ic"><svg class="svgi"><use href="#i-cal"/></svg></span>Календарь</button>
   <button data-t="prog"><span class="ic"><svg class="svgi"><use href="#i-trend"/></svg></span>Прогресс</button>
+  <button data-t="cal"><span class="ic"><svg class="svgi"><use href="#i-cal"/></svg></span>Календарь</button>
+  <button data-t="train" class="on"><span class="ic"><svg class="svgi"><use href="#i-dumbbell"/></svg></span>Тренировки</button>
   <button data-t="food"><span class="ic"><svg class="svgi"><use href="#i-plate"/></svg></span>Питание</button>
   <button data-t="tools"><span class="ic"><svg class="svgi"><use href="#i-tools"/></svg></span>Инструменты</button>
-  <button data-t="tips"><span class="ic"><svg class="svgi"><use href="#i-bulb"/></svg></span>Советы</button>
 </nav>
 
 <input type="file" id="phinput" accept="image/*" style="display:none">
@@ -914,7 +912,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>render(b.datase
 function render(t){
  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='tab-'+t));
- ({train:renderTrain,cal:renderCal,prog:renderProg,food:renderFood,tools:renderTools,tips:renderTips})[t]();updateHdr();
+ const fn=({train:renderTrain,cal:renderCal,prog:renderProg,food:renderFood,tools:renderTools})[t];if(fn)fn();updateHdr();
 }
 function updateHdr(){
  const w=S.water[today()]||0;
@@ -1433,7 +1431,8 @@ function renderFood(){
  <span class="chip ${foodView==='plan'?'on':''}" onclick="setFood('plan')">По дням программы</span>
  <span class="chip ${foodView==='simple'?'on':''}" onclick="setFood('simple')">Упрощённый</span>
  <span class="chip ${foodView==='veg'?'on':''}" onclick="setFood('veg')">Вегетарианский</span>
- <span class="chip ${foodView==='zam'?'on':''}" onclick="setFood('zam')">Блюда на замену</span></div>`;
+ <span class="chip ${foodView==='zam'?'on':''}" onclick="setFood('zam')">Блюда на замену</span>
+ <span class="chip ${foodView==='tips'?'on':''}" onclick="setFood('tips')">${icon('bulb')} Советы</span></div>`;
  if(foodView==='plan'){
   const i=foodPlanDay,sp=daySpec(i);
   h+=`<div class="card"><div class="row">
@@ -1500,6 +1499,9 @@ ${rec?esc(rec.r):''}</div></div>`;
    h+=`<tr><td>${esc(p[0])}</td><td><b class="k">${p[1]||'—'}</b></td><td>${p[2]||'—'}</td><td>${p[3]||'—'}</td><td>${p[4]||'—'}</td></tr>`;
   });
   h+=`</table></div>`;
+ }
+ if(foodView==='tips'){
+  h+=tipsBlock();
  }
  el.innerHTML=h;
 }
@@ -1734,9 +1736,8 @@ const TIPS=[
 {t:icon('film')+' Видео «Ответы на частые вопросы» (тайм-коды)',b:`0:30 — подход к питанию · 2:15 — кому добавить приём пищи · 4:04 — питание группы 2 · 4:45 — коррекция для набора массы · 5:45 — взвешивание и фото «ДО» · 6:40 — что будет с весом и мышцами · 7:40 — разделять ли кардио и силовую · 8:33 — блюда на замену · 9:12 — почему БЖУ важнее калорий · 10:18 — как настроиться на сезон · 10:36 — адаптация нагрузки начинающим (ВАЖНО) · 13:25 — как не перегрузиться · 14:00 — чай и кофе · 14:25 — что такое «усилие 70/100%» · 15:30 — контроль техники · 16:15 — кто достигнет лучших результатов.
 Полное видео — на сайте проекта (урок «Ответы на часто задаваемые вопросы»).`}];
 
-function renderTips(){
- document.getElementById('tab-tips').innerHTML=
- `<div class="card"><b>Полезная информация курса</b><div class="mut small" style="margin-top:4px">Советы проекта, превращённые в памятки. Инструменты к ним — во вкладке «Инструменты». Видео техники в тренировках открываются на YouTube (канал автора) и не зависят от платформы курса.</div></div>`+
+function tipsBlock(){
+ return `<div class="card"><b>Полезная информация курса</b><div class="mut small" style="margin-top:4px">Советы проекта, превращённые в памятки. Инструменты к ним — во вкладке «Инструменты». Видео техники в тренировках открываются на YouTube (канал автора) и не зависят от платформы курса.</div></div>`+
  TIPS.map((t,i)=>`<div class="tip" id="tip${i}"><div class="tiphead" onclick="document.getElementById('tip${i}').classList.toggle('open')">${t.t}<span class="mut">▾</span></div><div class="tipbody">${t.b}</div></div>`).join('');
 }
 
