@@ -908,14 +908,12 @@ function restAfter(sp,v,j,ex){
 }
 
 /* ---------- НАВИГАЦИЯ ---------- */
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
- document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));
- b.classList.add('on');
- document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
- document.getElementById('tab-'+b.dataset.t).classList.add('on');
- render(b.dataset.t);
-});
-function render(t){({train:renderTrain,cal:renderCal,prog:renderProg,food:renderFood,tools:renderTools,tips:renderTips})[t]();updateHdr();}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>render(b.dataset.t));
+function render(t){
+ document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
+ document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='tab-'+t));
+ ({train:renderTrain,cal:renderCal,prog:renderProg,food:renderFood,tools:renderTools,tips:renderTips})[t]();updateHdr();
+}
 function updateHdr(){
  const w=S.water[today()]||0;
  document.getElementById('hdrsub').textContent=`Программа ${planLen()} дней · выполнено ${doneCount()} · текущий день: ${firstOpen()+1} · вода: ${(w/1000).toFixed(2)} л`;
